@@ -1,0 +1,21 @@
+name: Keep Backend Awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # Runs every 10 minutes
+  workflow_dispatch: # Allows manual testing
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send ping only during allowed hours
+        run: |
+          HOUR=$(TZ="Asia/Kolkata" date +%H)
+          if [ "$HOUR" -ge 6 ] && [ "$HOUR" -lt 24 ]; then
+            curl -s "https://newcrm-fbc2.onrender.com" > /dev/null
+            echo "Ping sent at hour: $HOUR"
+          else
+            echo "Sleeping... no ping (hour $HOUR)"
+          fi
